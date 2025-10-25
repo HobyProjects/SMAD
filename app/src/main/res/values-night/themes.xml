@@ -1,0 +1,68 @@
+<!-- res/values-night/colors.xml -->
+<resources>
+
+    <!-- ============================================ -->
+    <!-- Dark Theme Colors -->
+    <!-- ============================================ -->
+
+    <!-- Primary Colors (Purple/Violet) -->
+    <color name="md_theme_primary">#D0BCFF</color>
+    <color name="md_theme_on_primary">#381E72</color>
+    <color name="md_theme_primary_container">#4F378B</color>
+    <color name="md_theme_on_primary_container">#EADDFF</color>
+
+    <!-- Secondary Colors (Teal/Cyan) -->
+    <color name="md_theme_secondary">#4DD0E1</color>
+    <color name="md_theme_on_secondary">#00363A</color>
+    <color name="md_theme_secondary_container">#004F56</color>
+    <color name="md_theme_on_secondary_container">#97F0FF</color>
+
+    <!-- Tertiary Colors (Pink/Rose) -->
+    <color name="md_theme_tertiary">#FFB1C8</color>
+    <color name="md_theme_on_tertiary">#5E1133</color>
+    <color name="md_theme_tertiary_container">#7D294A</color>
+    <color name="md_theme_on_tertiary_container">#FFD9E2</color>
+
+    <!-- Error Colors -->
+    <color name="md_theme_error">#F2B8B5</color>
+    <color name="md_theme_on_error">#601410</color>
+    <color name="md_theme_error_container">#8C1D18</color>
+    <color name="md_theme_on_error_container">#F9DEDC</color>
+
+    <!-- Surface Colors -->
+    <color name="md_theme_surface">#1C1B1F</color>
+    <color name="md_theme_on_surface">#E6E1E5</color>
+    <color name="md_theme_surface_variant">#49454F</color>
+    <color name="md_theme_on_surface_variant">#CAC4D0</color>
+
+    <!-- Background Colors -->
+    <color name="md_theme_background">#1C1B1F</color>
+    <color name="md_theme_on_background">#E6E1E5</color>
+
+    <!-- Outline Colors -->
+    <color name="md_theme_outline">#938F99</color>
+    <color name="md_theme_outline_variant">#49454F</color>
+
+    <!-- Additional Surface Colors -->
+    <color name="md_theme_surface_tint">#D0BCFF</color>
+    <color name="md_theme_inverse_surface">#E6E1E5</color>
+    <color name="md_theme_inverse_on_surface">#313033</color>
+    <color name="md_theme_inverse_primary">#6200EE</color>
+
+    <!-- Shadow & Scrim -->
+    <color name="md_theme_shadow">#000000</color>
+    <color name="md_theme_scrim">#000000</color>
+
+    <!-- ============================================ -->
+    <!-- Custom Dark Theme Adjustments -->
+    <!-- ============================================ -->
+
+    <!-- Chat Colors for Dark Mode -->
+    <color name="message_sent">#005C4B</color>
+    <color name="message_received">#1F2C34</color>
+
+    <!-- Gradient Colors (Darker variants) -->
+    <color name="gradient_start">#5568d3</color>
+    <color name="gradient_end">#6a3f96</color>
+
+</resources>
