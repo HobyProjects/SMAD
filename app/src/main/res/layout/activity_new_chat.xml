@@ -397,6 +397,27 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <!-- Progress Bar (Loading) -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+    <!-- Empty State Text -->
+    <TextView
+        android:id="@+id/emptyStateText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="@string/no_contacts_available"
+        android:textSize="16sp"
+        android:textColor="#666666"
+        android:visibility="gone"
+        android:padding="24dp"
+        android:gravity="center" />
+
     <!-- Floating Action Button for QR Code Scanner -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabQRCode"

@@ -6,6 +6,8 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
+import java.util.List;
+
 import edu.cinec.quickchat.models.User;
 import edu.cinec.quickchat.utils.PasswordUtils;
 
@@ -236,5 +238,9 @@ public class UserDAO {
         user.setCreatedAt(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.KEY_CREATED_AT)));
         user.setUpdatedAt(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.KEY_UPDATED_AT)));
         return user;
+    }
+
+    public List<User> getAllUsers() {
+        return null;
     }
 }

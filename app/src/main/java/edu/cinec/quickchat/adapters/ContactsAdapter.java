@@ -1,105 +1,53 @@
 package edu.cinec.quickchat.adapters;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import edu.cinec.quickchat.R;
 import edu.cinec.quickchat.models.Contact;
 
-public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ContactViewHolder> {
+public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.VH> {
 
-    private Context context;
-    private List<Contact> contacts;
-    private OnContactClickListener listener;
+    public interface Listener { void onClick(Contact c); }
 
-    public interface OnContactClickListener {
-        void onContactClick(Contact contact);
-    }
+    private final ArrayList<Contact> data;
+    private final Listener listener;
 
-    public ContactsAdapter(Context context, List<Contact> contacts, OnContactClickListener listener) {
-        this.context = context;
-        this.contacts = contacts;
+    public ContactsAdapter(ArrayList<Contact> data, Listener listener) {
+        this.data = data;
         this.listener = listener;
     }
 
-    @NonNull
-    @Override
-    public ContactViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_contact, parent, false);
-        return new ContactViewHolder(view);
+    @NonNull @Override
+    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext()).inflate(android.R.layout.simple_list_item_2, parent, false);
+        return new VH(v);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ContactViewHolder holder, int position) {
-        Contact contact = contacts.get(position);
-        holder.bind(contact, listener);
+    public void onBindViewHolder(@NonNull VH h, int position) {
+        Contact c = data.get(position);
+        h.title.setText(c.getName());
+        h.subtitle.setText(c.getPhone());
+        h.itemView.setOnClickListener(v -> listener.onClick(c));
     }
 
     @Override
-    public int getItemCount() {
-        return contacts != null ? contacts.size() : 0;
-    }
+    public int getItemCount() { return data.size(); }
 
-    static class ContactViewHolder extends RecyclerView.ViewHolder {
-        ImageView contactAvatar;
-        TextView contactName;
-        TextView contactAbout;
-        View onlineIndicator;
-
-        ContactViewHolder(@NonNull View itemView) {
+    static class VH extends RecyclerView.ViewHolder {
+        TextView title, subtitle;
+        VH(@NonNull View itemView) {
             super(itemView);
-            contactAvatar = itemView.findViewById(R.id.contactAvatar);
-            contactName = itemView.findViewById(R.id.contactName);
-            contactAbout = itemView.findViewById(R.id.contactAbout);
-            onlineIndicator = itemView.findViewById(R.id.onlineIndicator);
+            title = itemView.findViewById(android.R.id.text1);
+            subtitle = itemView.findViewById(android.R.id.text2);
         }
-
-        void bind(final Contact contact, final OnContactClickListener listener) {
-            contactName.setText(contact.getName());
-
-            // Set about text if available
-            if (contact.getAbout() != null && !contact.getAbout().isEmpty()) {
-                contactAbout.setText(contact.getAbout());
-                contactAbout.setVisibility(View.VISIBLE);
-            } else {
-                contactAbout.setVisibility(View.GONE);
-            }
-
-            // Show online indicator (TODO: Implement real online status)
-            if (onlineIndicator != null) {
-                onlineIndicator.setVisibility(View.VISIBLE); // For now, show all as online
-            }
-
-            // Click listener
-            itemView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (listener != null) {
-                        listener.onContactClick(contact);
-                    }
-                }
-            });
-        }
-    }
-
-    // Method to update contacts list
-    public void updateContacts(List<Contact> newContacts) {
-        this.contacts = newContacts;
-        notifyDataSetChanged();
-    }
-
-    // Method to filter contacts (for search)
-    public void filterContacts(List<Contact> filteredContacts) {
-        this.contacts = filteredContacts;
-        notifyDataSetChanged();
     }
 }

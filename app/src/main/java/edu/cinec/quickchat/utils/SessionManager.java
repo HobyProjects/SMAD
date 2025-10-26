@@ -26,7 +26,6 @@ public class SessionManager {
         editor = preferences.edit();
     }
 
-    // Create login session
     public void createLoginSession(User user, boolean rememberMe) {
         editor.putBoolean(KEY_IS_LOGGED_IN, true);
         editor.putLong(KEY_USER_ID, user.getId());
@@ -40,12 +39,10 @@ public class SessionManager {
         editor.apply();
     }
 
-    // Check if user is logged in
     public boolean isLoggedIn() {
         return preferences.getBoolean(KEY_IS_LOGGED_IN, false);
     }
 
-    // Get logged in user
     public User getLoggedInUser() {
         if (!isLoggedIn()) {
             return null;
@@ -64,12 +61,10 @@ public class SessionManager {
         return user;
     }
 
-    // Get user ID
     public long getUserId() {
         return preferences.getLong(KEY_USER_ID, -1);
     }
 
-    // Update user session
     public void updateUserSession(User user) {
         editor.putString(KEY_USER_NAME, user.getName());
         editor.putString(KEY_USER_EMAIL, user.getEmail());
@@ -80,14 +75,60 @@ public class SessionManager {
         editor.apply();
     }
 
-    // Logout user
     public void logoutUser() {
         editor.clear();
         editor.apply();
     }
 
-    // Check if remember me is enabled
     public boolean isRememberMeEnabled() {
         return preferences.getBoolean(KEY_REMEMBER_ME, false);
     }
+
+    private static final String KEY_LAST_SEEN_PREFIX = "lastSeen_";
+    private static final String KEY_IS_ONLINE_PREFIX = "isOnline_";
+
+    public void setUserOnline(long userId) {
+        long now = System.currentTimeMillis();
+        editor.putBoolean(KEY_IS_ONLINE_PREFIX + userId, true);
+        editor.putLong(KEY_LAST_SEEN_PREFIX + userId, now);
+        editor.apply();
+    }
+
+    public void setUserOffline(long userId) {
+        long now = System.currentTimeMillis();
+        editor.putBoolean(KEY_IS_ONLINE_PREFIX + userId, false);
+        editor.putLong(KEY_LAST_SEEN_PREFIX + userId, now);
+        editor.apply();
+    }
+
+    public void touchUser(long userId) {
+        editor.putLong(KEY_LAST_SEEN_PREFIX + userId, System.currentTimeMillis());
+        editor.apply();
+    }
+
+    public long getLastSeen(long userId) {
+        return preferences.getLong(KEY_LAST_SEEN_PREFIX + userId, -1L);
+    }
+
+    public boolean isUserOnline(long userId, long timeoutMillis) {
+        boolean explicit = preferences.getBoolean(KEY_IS_ONLINE_PREFIX + userId, false);
+        long last = getLastSeen(userId);
+        if (!explicit || last <= 0) return false;
+        return (System.currentTimeMillis() - last) <= timeoutMillis;
+    }
+
+    public String formatLastSeen(long userId) {
+        long last = getLastSeen(userId);
+        if (last <= 0) return "never";
+        long delta = Math.max(0, System.currentTimeMillis() - last);
+        long sec = delta / 1000;
+        long min = sec / 60;
+        long hr = min / 60;
+        long day = hr / 24;
+        if (sec < 60) return "just now";
+        if (min < 60) return min + " min ago";
+        if (hr < 24) return hr + " hr ago";
+        return day + " d ago";
+    }
+
 }

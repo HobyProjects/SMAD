@@ -1,6 +1,6 @@
 package edu.cinec.quickchat.adapters;
 
-import android.content.Context;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,138 +10,98 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import edu.cinec.quickchat.R;
 import edu.cinec.quickchat.models.Message;
 
 public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    private static final int VIEW_TYPE_SENT = 1;
-    private static final int VIEW_TYPE_RECEIVED = 2;
+    private static final int TYPE_SENT = 1;
+    private static final int TYPE_RECEIVED = 2;
 
-    private Context context;
-    private List<Message> messages;
-    private int currentUserId;
+    private final ArrayList<Message> items;
 
-    public MessagesAdapter(Context context, List<Message> messages, int currentUserId) {
-        this.context = context;
-        this.messages = messages;
-        this.currentUserId = currentUserId;
+    public MessagesAdapter(ArrayList<Message> items) {
+        this.items = items;
     }
 
     @Override
     public int getItemViewType(int position) {
-        Message message = messages.get(position);
-        // If sender ID matches current user, it's a sent message
-        if (message.getSenderId() == currentUserId) {
-            return VIEW_TYPE_SENT;
-        } else {
-            return VIEW_TYPE_RECEIVED;
-        }
+        return items.get(position).isMe() ? TYPE_SENT : TYPE_RECEIVED;
     }
 
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        if (viewType == VIEW_TYPE_SENT) {
-            View view = LayoutInflater.from(context).inflate(R.layout.item_message_sent, parent, false);
-            return new SentMessageViewHolder(view);
+        if (viewType == TYPE_SENT) {
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_message_sent, parent, false);
+            return new SentVH(v);
         } else {
-            View view = LayoutInflater.from(context).inflate(R.layout.item_messsage_received, parent, false);
-            return new ReceivedMessageViewHolder(view);
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_message_received, parent, false);
+            return new ReceivedVH(v);
         }
     }
 
     @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        Message message = messages.get(position);
-
-        if (holder instanceof SentMessageViewHolder) {
-            ((SentMessageViewHolder) holder).bind(message);
-        } else if (holder instanceof ReceivedMessageViewHolder) {
-            ((ReceivedMessageViewHolder) holder).bind(message);
-        }
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int position) {
+        Message m = items.get(position);
+        if (h instanceof SentVH) ((SentVH) h).bind(m);
+        else ((ReceivedVH) h).bind(m);
     }
 
     @Override
     public int getItemCount() {
-        return messages != null ? messages.size() : 0;
+        return items.size();
     }
 
-    // ViewHolder for sent messages
-    static class SentMessageViewHolder extends RecyclerView.ViewHolder {
-        TextView messageText;
-        TextView timeText;
-        ImageView statusIcon;
+    static class SentVH extends RecyclerView.ViewHolder {
+        TextView body;
+        TextView messageTime;
+        ImageView image;
 
-        SentMessageViewHolder(@NonNull View itemView) {
+        SentVH(@NonNull View itemView) {
             super(itemView);
-            messageText = itemView.findViewById(R.id.messageText);
-            timeText = itemView.findViewById(R.id.timeText);
-            statusIcon = itemView.findViewById(R.id.statusIcon);
+            body = itemView.findViewById(R.id.messageText);
+            messageTime = itemView.findViewById(R.id.messageTime);
+            image = itemView.findViewById(R.id.messageImage);
         }
 
-        void bind(Message message) {
-            messageText.setText(message.getContent());
-            timeText.setText(message.getFormattedTime());
-
-            // Set status icon based on message status
-            if (message.isRead()) {
-                // Show double check mark (blue/read)
-                statusIcon.setImageResource(R.drawable.ic_check_double);
-                statusIcon.setColorFilter(0xFF0B93F6); // Blue color
+        void bind(Message m) {
+            if (m.getImageUri() != null) {
+                image.setVisibility(View.VISIBLE);
+                image.setImageURI(Uri.parse(m.getImageUri()));
+                body.setText(null);
             } else {
-                // Show single or double check mark (grey/delivered)
-                statusIcon.setImageResource(R.drawable.ic_check_double);
-                statusIcon.setColorFilter(0xFF999999); // Grey color
+                image.setVisibility(View.GONE);
+                body.setText(m.getText());
             }
-            statusIcon.setVisibility(View.VISIBLE);
+            messageTime.setText(m.getFriendlyTime());
         }
     }
 
-    // ViewHolder for received messages
-    static class ReceivedMessageViewHolder extends RecyclerView.ViewHolder {
-        TextView messageText;
-        TextView timeText;
-        TextView senderName;
+    static class ReceivedVH extends RecyclerView.ViewHolder {
+        TextView body;
+        TextView messageTime;
+        ImageView image;
 
-        ReceivedMessageViewHolder(@NonNull View itemView) {
+        ReceivedVH(@NonNull View itemView) {
             super(itemView);
-            messageText = itemView.findViewById(R.id.messageText);
-            timeText = itemView.findViewById(R.id.timeText);
-            senderName = itemView.findViewById(R.id.senderName);
+            body = itemView.findViewById(R.id.messageText);
+            messageTime = itemView.findViewById(R.id.messageTime);
+            image = itemView.findViewById(R.id.messageImage);
         }
 
-        void bind(Message message) {
-            messageText.setText(message.getContent());
-            timeText.setText(message.getFormattedTime());
-            
-            // Set sender name if available (useful for group chats)
-            if (message.getSenderName() != null && !message.getSenderName().isEmpty()) {
-                senderName.setText(message.getSenderName());
-                senderName.setVisibility(View.VISIBLE);
+        void bind(Message m) {
+            if (m.getImageUri() != null) {
+                image.setVisibility(View.VISIBLE);
+                image.setImageURI(Uri.parse(m.getImageUri()));
+                body.setText(null);
             } else {
-                senderName.setVisibility(View.GONE);
+                image.setVisibility(View.GONE);
+                body.setText(m.getText());
             }
+            messageTime.setText(m.getFriendlyTime());
         }
-    }
-
-    // Method to add new message
-    public void addMessage(Message message) {
-        messages.add(message);
-        notifyItemInserted(messages.size() - 1);
-    }
-
-    // Method to update messages list
-    public void updateMessages(List<Message> newMessages) {
-        this.messages = newMessages;
-        notifyDataSetChanged();
-    }
-
-    // Method to clear all messages
-    public void clearMessages() {
-        messages.clear();
-        notifyDataSetChanged();
     }
 }

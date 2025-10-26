@@ -14,15 +14,13 @@ import edu.cinec.quickchat.models.Message;
 public class MessageDAO {
 
     private static final String TAG = "MessageDAO";
-    private DatabaseHelper dbHelper;
+    private final DatabaseHelper dbHelper;
+
 
     public MessageDAO(Context context) {
         this.dbHelper = DatabaseHelper.getInstance(context);
     }
 
-    /**
-     * Insert a new message into the database
-     */
     public long insertMessage(Message message) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         long messageId = -1;
@@ -36,12 +34,18 @@ public class MessageDAO {
             values.put(DatabaseHelper.KEY_MESSAGE_STATUS, message.isRead() ? "read" : "delivered");
             values.put(DatabaseHelper.KEY_MESSAGE_TIMESTAMP, dbHelper.getCurrentTimestamp());
 
+            // Add file fields
+            if (message.getFilePath() != null) {
+                values.put(DatabaseHelper.KEY_MESSAGE_FILE_PATH, message.getFilePath());
+            }
+            if (message.getFileSize() != null) {
+                values.put(DatabaseHelper.KEY_MESSAGE_FILE_SIZE, message.getFileSize());
+            }
+
             messageId = db.insert(DatabaseHelper.TABLE_MESSAGES, null, values);
 
             if (messageId != -1) {
                 Log.d(TAG, "Message inserted successfully with ID: " + messageId);
-                
-                // Update chat's last message
                 updateChatLastMessage(db, message.getChatId(), message.getContent());
             }
         } catch (Exception e) {
@@ -62,11 +66,9 @@ public class MessageDAO {
                 " WHERE " + DatabaseHelper.KEY_MESSAGE_CHAT_ID + " = ?" +
                 " ORDER BY " + DatabaseHelper.KEY_MESSAGE_TIMESTAMP + " ASC";
 
-        Cursor cursor = null;
-        try {
-            cursor = db.rawQuery(query, new String[]{String.valueOf(chatId)});
+        try (Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(chatId)})) {
 
-            if (cursor != null && cursor.moveToFirst()) {
+            if (cursor.moveToFirst()) {
                 do {
                     Message message = cursorToMessage(cursor);
                     messages.add(message);
@@ -76,10 +78,6 @@ public class MessageDAO {
             Log.d(TAG, "Retrieved " + messages.size() + " messages for chat ID: " + chatId);
         } catch (Exception e) {
             Log.e(TAG, "Error getting messages: " + e.getMessage());
-        } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
         }
 
         return messages;
@@ -97,11 +95,9 @@ public class MessageDAO {
                 " ORDER BY " + DatabaseHelper.KEY_MESSAGE_TIMESTAMP + " DESC" +
                 " LIMIT ?";
 
-        Cursor cursor = null;
-        try {
-            cursor = db.rawQuery(query, new String[]{String.valueOf(chatId), String.valueOf(limit)});
+        try (Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(chatId), String.valueOf(limit)})) {
 
-            if (cursor != null && cursor.moveToFirst()) {
+            if (cursor.moveToFirst()) {
                 do {
                     Message message = cursorToMessage(cursor);
                     messages.add(0, message); // Add at beginning to maintain chronological order
@@ -111,10 +107,6 @@ public class MessageDAO {
             Log.d(TAG, "Retrieved " + messages.size() + " latest messages");
         } catch (Exception e) {
             Log.e(TAG, "Error getting latest messages: " + e.getMessage());
-        } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
         }
 
         return messages;
@@ -132,18 +124,12 @@ public class MessageDAO {
                 " AND " + DatabaseHelper.KEY_MESSAGE_IS_SENT + " = 0" +
                 " AND " + DatabaseHelper.KEY_MESSAGE_STATUS + " != 'read'";
 
-        Cursor cursor = null;
-        try {
-            cursor = db.rawQuery(query, new String[]{String.valueOf(chatId)});
-            if (cursor != null && cursor.moveToFirst()) {
+        try (Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(chatId)})) {
+            if (cursor.moveToFirst()) {
                 count = cursor.getInt(0);
             }
         } catch (Exception e) {
             Log.e(TAG, "Error getting unread count: " + e.getMessage());
-        } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
         }
 
         return count;
@@ -152,7 +138,7 @@ public class MessageDAO {
     /**
      * Mark all messages as read for a chat
      */
-    public boolean markMessagesAsRead(int chatId) {
+    public void markMessagesAsRead(int chatId) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         boolean success = false;
 
@@ -171,13 +157,12 @@ public class MessageDAO {
                 Log.d(TAG, "Marked " + rowsAffected + " messages as read");
                 
                 // Update chat's unread count
-                updateChatUnreadCount(db, chatId, 0);
+                updateChatUnreadCount(db, chatId);
             }
         } catch (Exception e) {
             Log.e(TAG, "Error marking messages as read: " + e.getMessage());
         }
 
-        return success;
     }
 
     /**
@@ -265,11 +250,9 @@ public class MessageDAO {
                 " AND " + DatabaseHelper.KEY_MESSAGE_CONTENT + " LIKE ?" +
                 " ORDER BY " + DatabaseHelper.KEY_MESSAGE_TIMESTAMP + " DESC";
 
-        Cursor cursor = null;
-        try {
-            cursor = db.rawQuery(query, new String[]{String.valueOf(chatId), "%" + searchQuery + "%"});
+        try (Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(chatId), "%" + searchQuery + "%"})) {
 
-            if (cursor != null && cursor.moveToFirst()) {
+            if (cursor.moveToFirst()) {
                 do {
                     Message message = cursorToMessage(cursor);
                     messages.add(message);
@@ -279,10 +262,6 @@ public class MessageDAO {
             Log.d(TAG, "Found " + messages.size() + " messages matching: " + searchQuery);
         } catch (Exception e) {
             Log.e(TAG, "Error searching messages: " + e.getMessage());
-        } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
         }
 
         return messages;
@@ -344,10 +323,10 @@ public class MessageDAO {
     /**
      * Helper: Update chat's unread count
      */
-    private void updateChatUnreadCount(SQLiteDatabase db, int chatId, int unreadCount) {
+    private void updateChatUnreadCount(SQLiteDatabase db, int chatId) {
         try {
             ContentValues values = new ContentValues();
-            values.put(DatabaseHelper.KEY_CHAT_UNREAD_COUNT, unreadCount);
+            values.put(DatabaseHelper.KEY_CHAT_UNREAD_COUNT, 0);
 
             String whereClause = DatabaseHelper.KEY_ID + " = ?";
             String[] whereArgs = {String.valueOf(chatId)};

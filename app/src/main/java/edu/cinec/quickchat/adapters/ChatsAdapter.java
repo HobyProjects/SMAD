@@ -19,9 +19,9 @@ import edu.cinec.quickchat.models.Chat;
 
 public class ChatsAdapter extends RecyclerView.Adapter<ChatsAdapter.ChatViewHolder> {
 
-    private Context context;
+    private final Context context;
     private List<Chat> chatList;
-    private OnChatClickListener listener;
+    private final OnChatClickListener listener;
 
     public interface OnChatClickListener {
         void onChatClick(Chat chat);
@@ -52,7 +52,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsAdapter.ChatViewHold
         if (chat.getLastMessage() != null && !chat.getLastMessage().isEmpty()) {
             holder.lastMessage.setText(chat.getLastMessage());
         } else {
-            holder.lastMessage.setText("No messages yet");
+            holder.lastMessage.setText(R.string.no_messages_yet);
         }
 
         // Set timestamp

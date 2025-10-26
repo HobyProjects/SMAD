@@ -27,6 +27,8 @@
     <string name="login_success">Login successful!</string>
     <string name="loading">Loading…</string>
     <string name="please_wait">Please wait…</string>
+    <string name="logging_in">Logging in…</string>
+    <string name="creating_account">Creating Account…</string>
 
     <!-- Registration Screen -->
     <string name="join_quickchat_today">Join QuickChat today and stay connected</string>
@@ -153,4 +155,17 @@
     <string name="app_info">App Info</string>
     <string name="version_info">Version 1.0.0</string>
     <string name="made_with_love">Made with ❤️ by QuickChat Team</string>
+    <string name="enter_value">Enter value</string>
+    <string name="image_jpg">image.jpg</string>
+    <string name="_2_5_mb">2.5 MB</string>
+    <string name="isuru_udayanga">Isuru Udayanga</string>
+    <string name="send_image">Send Image</string>
+    <string name="camera_capture">Camera capture</string>
+    <string name="attach_documents">Attach documents</string>
+    <string name="send_music">Send Music</string>
+    <string name="send_location">Send Location</string>
+    <string name="send_contact">Send Contact</string>
+    <string name="no_contacts_available">No contacts available</string>
+    <string name="no_messages_yet">No messages yet</string>
+    <string name="profile">Profile</string>
 </resources>
